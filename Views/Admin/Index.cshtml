@@ -1,0 +1,214 @@
+﻿@model IEnumerable<WaterWastageManagement.Models.User>
+
+
+
+@{
+
+	ViewData["Title"] = "User Directory";
+
+}
+<div class="min-h-screen bg-slate-50 p-2 sm:p-6">
+
+	<div class="max-w-7xl mx-auto">
+
+		<!-- Header -->
+
+		<div class="mb-6">
+
+			<h1 class="text-2xl sm:text-3xl font-extrabold text-blue-900 tracking-tight">User Directory</h1>
+
+			<p class="text-blue-600 text-sm">Manage and export system-wide user data</p>
+
+			<a asp-controller="Admin" asp-action="AdminDashBoard" class="inline-flex items-center text-slate-400 hover:text-blue-600 font-medium transition-all mb-2">
+
+				<i class="bi bi-arrow-left me-2"></i> Back to AdminDashBoard
+
+			</a>
+
+		</div>
+
+
+
+		<!-- Toolbar -->
+
+		<div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+
+			<input type="text" id="searchInput" placeholder="Search users..."
+				   class="w-full sm:w-80 px-4 py-2 bg-white border border-blue-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none shadow-sm transition">
+
+
+
+			<button onclick="exportTableToCSV('UserDirectory.csv')"
+					class="w-full sm:w-auto bg-blue-700 hover:bg-blue-800 text-white px-6 py-2 rounded-lg font-semibold shadow-sm transition">
+
+				Export CSV
+
+			</button>
+
+		</div>
+
+
+
+		<!-- Scrollable Table Container -->
+
+		<div class="bg-white rounded-xl shadow-sm border border-blue-100 overflow-hidden">
+
+			<div class="overflow-x-auto block w-full">
+
+				<table id="userTable" class="min-w-full text-sm text-left">
+
+					<thead class="bg-blue-700 text-white uppercase font-bold text-xs tracking-wider">
+
+						<tr>
+
+							<th class="px-4 py-3 whitespace-nowrap">Image</th>
+
+							<th class="px-4 py-3 whitespace-nowrap">Full Name</th>
+
+							<th class="px-4 py-3 whitespace-nowrap hidden sm:table-cell">Email</th>
+
+							<th class="px-4 py-3 whitespace-nowrap hidden md:table-cell">Contact</th>
+
+							<th class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">Location</th>
+
+							<th class="px-4 py-3 whitespace-nowrap hidden xl:table-cell">Gender</th>
+
+							<th class="px-4 py-3 whitespace-nowrap hidden xl:table-cell">Security</th>
+
+							<th class="px-4 py-3 whitespace-nowrap text-center">Status</th>
+
+						</tr>
+
+					</thead>
+
+					<tbody class="divide-y divide-slate-100">
+
+						@foreach (var item in Model)
+
+						{
+
+							<tr class="user-row hover:bg-slate-50 transition-colors">
+
+								<td class="px-4 py-3 whitespace-nowrap">
+
+									<img src="~/Picture/@item.ProfilePicName" alt="Profile" class="w-8 h-8 rounded-full object-cover border border-slate-200"
+										 onerror="this.src='/images/default-avatar.png';">
+
+								</td>
+
+								<td class="px-4 py-3 whitespace-nowrap font-semibold text-slate-800">@item.FirstName @item.LastName</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-slate-600 hidden sm:table-cell">@item.Email</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-slate-600 hidden md:table-cell">@item.PhoneNumber</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-slate-600 hidden lg:table-cell">@item.City, @item.State</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-slate-600 hidden xl:table-cell">@item.Gender</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-slate-500 italic hidden xl:table-cell">@item.SecurityQuestion</td>
+
+								<td class="px-4 py-3 whitespace-nowrap text-center">
+
+									<label class="relative inline-flex items-center cursor-pointer">
+
+										<input type="checkbox" class="status-toggle sr-only peer"
+											   data-email="@item.Email" @(item.IsActive ? "checked" : "")>
+
+										<div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+
+									</label>
+
+								</td>
+
+							</tr>
+
+						}
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+		</div>
+
+	</div>
+</div>
+<script>
+
+	// Search document.getElementById('searchInput').addEventListener('keyup', function() {
+
+	const filter = this.value.toLowerCase();
+
+	document.querySelectorAll('.user-row').forEach(row => {
+
+	row.style.display = row.innerText.toLowerCase().includes(filter) ? '' : 'none';
+
+	});
+
+	});
+
+
+
+	// CSV Export function exportTableToCSV(filename) {
+
+	let csv = [];
+
+	const rows = document.querySelectorAll("#userTable tr");
+
+	for (let i = 0; i < rows.length; i++) {
+
+	let row = [], cols = rows[i].querySelectorAll("td, th");
+
+	for (let j = 0; j < cols.length; j++) {
+
+	if(j !== 0 && j !== 7) {
+
+	row.push('"' + cols[j].innerText.replace(/"/g, '""') + '"');
+
+	}
+
+	}
+
+	csv.push(row.join(","));
+
+	}
+
+	const blob = new Blob([csv.join("\n")], {type: "text/csv"});
+
+	const link = document.createElement("a");
+
+	link.href = URL.createObjectURL(blob);
+
+	link.download = filename;
+
+	link.click();
+
+	}
+
+
+
+	// Toggle document.querySelectorAll('.status-toggle').forEach(toggle => {
+
+	toggle.addEventListener('change', async function() {
+
+	try {
+
+	const response = await fetch('@Url.Action("ToggleUserStatus", "Admin")', {
+
+	method: 'POST',
+
+	headers: { 'Content-Type': 'application/json' },
+
+	body: JSON.stringify({ email: this.getAttribute('data-email'), isActive: this.checked })
+
+	});
+
+	if(!(await response.json()).success) throw new Error();
+
+	} catch { alert('Update failed'); this.checked = !this.checked; }
+
+	});
+
+	});</script>

@@ -1,0 +1,175 @@
+﻿@model ChatBotWebApp.Models.ChatViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JalSanklp AI Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        /* Premium Scrollbar */
+        .chat-scrollbar::-webkit-scrollbar {
+        width: 6px;
+        }
+
+        .chat-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+        }
+
+        .chat-scrollbar::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 10px;
+        }
+
+        .chat-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #cbd5e1;
+        }
+
+        /* Bubble transitions */
+        .message-bubble {
+        transition: all 0.2s ease;
+        }
+
+        /* Animations */
+        @@keyframes typing {
+        0%, 100% {
+        transform: translateY(0);
+        }
+
+        50% {
+        transform: translateY(-5px);
+        }
+        }
+
+        .animate-typing {
+        animation: typing 0.6s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col md:flex-row font-sans">
+
+    <!-- Main Chat Window -->
+    <main class="flex-1 flex flex-col h-full bg-white md:rounded-l-3xl shadow-2xl border-r border-gray-100 overflow-hidden">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-white/80 backdrop-blur">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                    <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
+                </div>
+                <div>
+                    <h1 class="text-sm font-semibold text-gray-900">JalSanklp AI</h1>
+                    <p class="text-[10px] text-gray-400 uppercase tracking-wider font-bold">Always Active</p>
+                </div>
+            </div>
+            <button class="text-gray-400 hover:text-indigo-600 transition"><i class="bi bi-arrow-clockwise"></i></button>
+        </header>
+
+        <!-- Messages Body -->
+        <div id="chatBody" class="flex-1 overflow-y-auto p-6 space-y-6 chat-scrollbar">
+
+            @if (Model?.History == null || !Model.History.Any())
+            {
+                <div class="h-full flex flex-col items-center justify-center text-center space-y-4">
+                    <div class="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-500">
+                        <i class="bi bi-stars text-3xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-800">How can I assist you?</h2>
+                    <p class="text-gray-500 max-w-sm">Ask about water management, infrastructure, or technical support.</p>
+                </div>
+            }
+            else
+            {
+                foreach (var msg in Model.History)
+                {
+                    <div class="flex @(msg.Sender == "User" ? "justify-end" : "justify-start")">
+                        <div class="max-w-[80%] flex flex-col @(msg.Sender == "User" ? "items-end" : "items-start")">
+                            <div class="message-bubble px-4 py-3 text-sm @(msg.Sender == "User" ? "bg-indigo-600 text-white rounded-2xl rounded-tr-none shadow-indigo-200 shadow-lg" : "bg-gray-100 text-gray-800 rounded-2xl rounded-tl-none")">
+                                @msg.Text
+                            </div>
+                            <span class="text-[10px] text-gray-400 mt-1 px-1">@msg.Timestamp.ToString("HH:mm")</span>
+                        </div>
+                    </div>
+                }
+            }
+
+            <!-- Typing State -->
+            <div id="typingIndicator" class="hidden flex justify-start">
+                <div class="bg-gray-100 px-5 py-4 rounded-2xl rounded-tl-none flex gap-1.5">
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-typing"></div>
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-typing delay-75"></div>
+                    <div class="w-2 h-2 bg-gray-400 rounded-full animate-typing delay-150"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="p-6 border-t border-gray-100 bg-white">
+            @using (Html.BeginForm("Index", "Chat", FormMethod.Post, new { id = "chatForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="relative flex items-center bg-gray-50 rounded-2xl border border-gray-200 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/10 transition-all">
+                    @Html.TextAreaFor(m => m.Message, new
+                    {
+                        @class = "w-full bg-transparent border-none focus:ring-0 p-4 text-sm resize-none outline-none text-gray-700 pr-16",
+                        rows = "1",
+                        placeholder = "Ask something...",
+                        id = "messageBox"
+                    })
+                    <button type="submit" id="sendBtn" class="absolute right-2 p-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition active:scale-95 disabled:opacity-50">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </div>
+            }
+        </div>
+    </main>
+</body>
+
+<script>
+    const chatBody = document.getElementById('chatBody');
+    const form = document.getElementById('chatForm');
+    const messageBox = document.getElementById('messageBox');
+    const sendBtn = document.getElementById('sendBtn');
+    const typingIndicator = document.getElementById('typingIndicator');
+
+    // Auto scroll
+    function scrollToBottom() { chatBody.scrollTop = chatBody.scrollHeight; }
+    scrollToBottom();
+
+    // Auto resize
+    messageBox.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    // Submit animation
+    form.addEventListener('submit', () => {
+    if(messageBox.value.trim() !== "") {
+    typingIndicator.classList.remove('hidden');
+    sendBtn.disabled = true;
+    scrollToBottom();
+    }
+    });
+
+    // Clear the textarea after the page loads if the server returned an empty message
+    if (messageBox) {
+        messageBox.value = '';
+        messageBox.style.height = 'auto';
+    }
+
+    // Enter to send
+    messageBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+    }
+    });
+</script>
+</html>

@@ -1,0 +1,239 @@
+@model WaterWastageManagement.Models.User
+
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="w-full max-w-4xl mx-auto bg-white rounded-3xl border border-blue-100 shadow-xl shadow-blue-900/[0.05] overflow-hidden">
+
+    <div class="bg-gradient-to-r from-blue-600 via-blue-800 to-blue-950 p-6 sm:p-8 text-white relative overflow-hidden">
+        <div class="absolute -right-6 -top-10 w-48 h-48 bg-sky-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex items-center justify-between">
+            <div>
+                <span class="text-[9px] font-black uppercase tracking-widest text-sky-300 bg-white/10 border border-white/10 px-2.5 py-0.5 rounded-md inline-block">Node Provisioning</span>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white pt-1">Register Ecosystem Registry</h1>
+                <p class="text-blue-100/80 text-xs mt-0.5">Configure your custom utility framework boundary to initialize data telemetry tracking.</p>
+            </div>
+            <div class="hidden sm:flex bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/10 text-sky-300 shadow-inner">
+                <i class="fa-solid fa-droplet text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-6 sm:p-10 bg-gradient-to-b from-blue-50/[0.15] to-white">
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+        {
+            <div asp-validation-summary="ModelOnly" class="mb-6 p-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-2xl text-xs font-semibold flex items-start gap-2.5 shadow-2xs list-none">
+                <i class="fa-solid fa-triangle-exclamation text-sm mt-0.5 shrink-0"></i>
+                <div>@Html.ValidationSummary(true)</div>
+            </div>
+        }
+
+        @if (TempData["Message"] != null || ViewBag.Message != null)
+        {
+            <div class="mb-6 p-4 bg-blue-50 border border-blue-100 text-blue-800 rounded-2xl text-xs font-semibold flex items-center gap-2.5 shadow-2xs">
+                <i class="fa-solid fa-circle-info text-blue-500 text-sm shrink-0"></i>
+                <div>
+                    @TempData["Message"]
+                    @ViewBag.Message
+                </div>
+            </div>
+        }
+
+        <form asp-action="SignIn" enctype="multipart/form-data" autocomplete="off" class="space-y-8">
+
+            <div class="space-y-4">
+                <div class="border-b border-blue-100 pb-2">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-user text-[10px]"></i> Personal Identity Information
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label asp-for="FirstName" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="FirstName" placeholder="John" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="FirstName" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="LastName" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="LastName" placeholder="Doe" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="LastName" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="Email" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="Email" type="email" placeholder="john.doe@domain.com" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="Email" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="PhoneNumber" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="PhoneNumber" type="tel" placeholder="+1 (555) 000-0000" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="PhoneNumber" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="FamilyMembersCount" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="FamilyMembersCount" type="number" min="0" placeholder="0" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="FamilyMembersCount" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label asp-for="Gender" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <div class="flex flex-wrap items-center gap-3 pt-0.5">
+
+                            <label class="flex items-center text-xs font-bold text-slate-700 bg-blue-50/[0.15] border border-blue-100/70 px-4 py-2.5 rounded-xl cursor-pointer transition-all duration-200 select-none hover:bg-blue-50/50 has-[:checked]:bg-blue-50/80 has-[:checked]:border-blue-500 has-[:checked]:text-blue-900 shadow-3xs">
+                                <input type="radio" asp-for="Gender" value="M" maxlength="1" class="w-4 h-4 text-blue-600 border-blue-300 focus:ring-blue-100 mr-2.5 accent-blue-600 cursor-pointer" checked />
+                                Male
+                            </label>
+
+                            <label class="flex items-center text-xs font-bold text-slate-700 bg-blue-50/[0.15] border border-blue-100/70 px-4 py-2.5 rounded-xl cursor-pointer transition-all duration-200 select-none hover:bg-blue-50/50 has-[:checked]:bg-blue-50/80 has-[:checked]:border-blue-500 has-[:checked]:text-blue-900 shadow-3xs">
+                                <input type="radio" asp-for="Gender" value="F" maxlength="1" class="w-4 h-4 text-blue-600 border-blue-300 focus:ring-blue-100 mr-2.5 accent-blue-600 cursor-pointer" />
+                                Female
+                            </label>
+
+                            <label class="flex items-center text-xs font-bold text-slate-700 bg-blue-50/[0.15] border border-blue-100/70 px-4 py-2.5 rounded-xl cursor-pointer transition-all duration-200 select-none hover:bg-blue-50/50 has-[:checked]:bg-blue-50/80 has-[:checked]:border-blue-500 has-[:checked]:text-blue-900 shadow-3xs">
+                                <input type="radio" asp-for="Gender" value="O" maxlength="1" class="w-4 h-4 text-blue-600 border-blue-300 focus:ring-blue-100 mr-2.5 accent-blue-600 cursor-pointer" />
+                                Other
+                            </label>
+
+                        </div>
+                        <span asp-validation-for="Gender" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="border-b border-blue-100 pb-2">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-[10px]"></i> Location Infrastructure Details
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="space-y-1.5 md:col-span-12">
+                        <label asp-for="Address" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="Address" placeholder="123 Waterway Blvd, Suite 400" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="Address" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-4">
+                        <label asp-for="City" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="City" placeholder="Metro City" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="City" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-4">
+                        <label asp-for="State" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="State" placeholder="State/Region" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="State" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-4">
+                        <label asp-for="Pincode" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="Pincode" placeholder="000000" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="Pincode" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="border-b border-blue-100 pb-2">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-blue-600 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-[10px]"></i> Security Guard Verification Parameters
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label asp-for="SecurityQuestion" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <select asp-for="SecurityQuestion" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200 appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232563eb%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1em_1em] bg-[right_1rem_center] bg-no-repeat">
+                            <option value="" disabled selected>-- Select Safe Verification Question --</option>
+                            <option>What is your mother's maiden name?</option>
+                            <option>What was the name of your first school?</option>
+                            <option>What is your favorite teacher's name?</option>
+                            <option>What was the name of your first pet?</option>
+                            <option>What is your favorite book?</option>
+                            <option>What city were you born in?</option>
+                            <option>What is your favorite food?</option>
+                            <option>What was your childhood nickname?</option>
+                            <option>What is the name of your best friend?</option>
+                            <option>What was the make of your first vehicle?</option>
+                            <option>What is your dream job?</option>
+                            <option>What is your favorite movie?</option>
+                            <option>What was the name of your first employer?</option>
+                            <option>What is your favorite sport?</option>
+                            <option>What is your favorite color?</option>
+                        </select>
+                        <span asp-validation-for="SecurityQuestion" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="Answer" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="Answer" placeholder="Your verification fallback token response" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="Answer" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="Password" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="Password" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="Password" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label asp-for="ConfirmPassword" class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block"></label>
+                        <input asp-for="ConfirmPassword" type="password" placeholder="••••••••" class="w-full px-4 py-2.5 bg-blue-50/[0.3] border border-blue-100/70 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 placeholder-blue-300 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-100 transition-all duration-200" />
+                        <span asp-validation-for="ConfirmPassword" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                        <label class="text-[10px] font-black uppercase tracking-widest text-blue-500/80 block">Identity Profile Thumbnail Document</label>
+                        <div class="relative group border-2 border-dashed border-blue-200 hover:border-blue-500 bg-blue-50/[0.2] hover:bg-blue-50/50 rounded-2xl p-4 transition-all duration-200 flex items-center justify-center gap-4">
+                            <div class="h-10 w-10 rounded-xl bg-white border border-blue-100 flex items-center justify-center text-blue-500 shadow-3xs group-hover:scale-105 transition-transform">
+                                <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs font-bold text-blue-900 tracking-tight" id="file-name-label">Upload a verified user profile avatar</p>
+                                <p class="text-[10px] font-medium text-blue-400 mt-0.5">Supports PNG, JPEG, JPG, GIF up to 5MB metrics</p>
+                            </div>
+                            <input asp-for="ProfilePicFile"
+                                   type="file"
+                                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                   accept=".png,.jpeg,.jpg,.gif,.tiff,.raw,.ico"
+                                   onchange="document.getElementById('file-name-label').innerText = this.files[0] ? this.files[0].name : 'Upload a verified user profile avatar'" />
+                        </div>
+                        <span asp-validation-for="ProfilePicName" class="text-xs font-bold text-rose-500 block mt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-blue-100">
+                <a asp-action="Login" class="text-xs font-black text-blue-400 hover:text-blue-700 transition-colors flex items-center gap-1.5 order-2 sm:order-1">
+                    <i class="fa-solid fa-arrow-left-long text-[10px]"></i> Return to Secure Portal Access
+                </a>
+                <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-lg shadow-blue-600/20 hover:shadow-xl hover:shadow-blue-600/30 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 transform active:scale-[0.99] order-1 sm:order-2">
+                    <i class="fa-solid fa-user-plus text-xs opacity-90"></i> Provision Infrastructure Registry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    <script>
+        $("form").on("submit", function () {
+        let selectedGenderInput = $("input[name='Gender']:checked");
+        if (selectedGenderInput.val() && selectedGenderInput.val().length > 1) {
+        let compressedChar = selectedGenderInput.val().charAt(0).toUpperCase();
+        selectedGenderInput.val(compressedChar);
+        }
+        });
+    </script>
+}

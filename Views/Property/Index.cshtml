@@ -1,0 +1,125 @@
+@model IEnumerable<WaterWastageManagement.Models.Property>
+
+@{
+    ViewData["Title"] = "Property Management";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="w-full min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto w-full">
+
+        <!-- Responsive Navigation -->
+        <nav class="flex items-center gap-2 mb-8 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto w-full scrollbar-hide">
+            <a asp-controller="WaterConsumptionLog" asp-action="Index" class="flex-shrink-0 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap @(currentController == "WaterConsumptionLog" ? "bg-blue-600 text-white shadow-md" : "text-slate-600 hover:bg-slate-50")">
+                <i class="fa-solid fa-building mr-2"></i> Consumption
+            </a>
+            <a asp-controller="SmartMeters" asp-action="Index" class="flex-shrink-0 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap @(currentController == "SmartMeters" ? "bg-blue-600 text-white shadow-md" : "text-slate-600 hover:bg-slate-50")">
+                <i class="fa-solid fa-microchip mr-2"></i> Meters
+            </a>
+            <a asp-controller="Alert" asp-action="Index" class="flex-shrink-0 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap @(currentController == "Alert" ? "bg-blue-600 text-white shadow-md" : "text-slate-600 hover:bg-slate-50")">
+                <i class="fa-solid fa-bell mr-2"></i> Alerts
+            </a>
+            <a asp-controller="User" asp-action="Welcome" class="flex-shrink-0 px-5 py-2 rounded-xl text-sm font-bold whitespace-nowrap @(currentController == "Alert" ? "bg-blue-600 text-white shadow-md" : "text-slate-600 hover:bg-slate-50")">
+                <i class="fa-solid fa-bell mr-2"></i> BackToWelcome
+            </a>
+        </nav>
+
+        <!-- Header -->
+        <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Property Management</h1>
+                <p class="text-slate-500 text-sm">Managing <span id="propertyCount" class="font-bold text-blue-600">@Model.Count()</span> active units</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full xl:w-auto">
+                <div class="relative w-full xl:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400"></i>
+                    <input type="text" id="propertySearch" placeholder="Search properties..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500/20 shadow-sm">
+                </div>
+                <a asp-action="Create" class="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition-all">
+                    <i class="fa-solid fa-plus"></i> Add Property
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Content Wrapper -->
+        <div class="w-full">
+
+            <!-- Table: Only on Tablet/Desktop -->
+            <div class="hidden md:block bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden w-full">
+                <div class="overflow-x-auto w-full">
+                    <table class="w-full text-left" id="propertyTable">
+                        <thead class="bg-slate-50 border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-slate-400">Holder</th>
+                                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-slate-400">Email</th>
+                                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-slate-400">Address</th>
+                                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-slate-400">Zone</th>
+                                <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-widest text-slate-400 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach (var item in Model)
+                            {
+                                <tr class="searchable-item hover:bg-slate-50 transition-colors">
+                                    <td class="px-6 py-4 text-sm font-semibold text-slate-900">@item.User</td>
+                                    <td class="px-6 py-4 text-sm text-slate-600">@item.Email</td>
+                                    <td class="px-6 py-4 text-sm text-slate-600">@item.Address</td>
+                                    <td class="px-6 py-4"><span class="px-3 py-1 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold">@item.Zone</span></td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end gap-3">
+                                            <a asp-action="Edit" asp-route-id="@item.PropertyId" class="text-slate-400 hover:text-blue-600"><i class="fa-solid fa-pen"></i></a>
+                                            <a asp-action="Delete" asp-route-id="@item.PropertyId" onclick="return confirm('Delete?')" class="text-slate-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cards: Only on Mobile -->
+            <div class="md:hidden space-y-4">
+                @foreach (var item in Model)
+                {
+                    <div class="searchable-item bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold text-slate-900">@item.User</h3>
+                            <span class="px-2 py-1 bg-blue-50 text-blue-600 rounded text-[10px] font-bold">@item.Zone</span>
+                        </div>
+                        <p class="text-sm text-slate-500 mb-1">@item.Email</p>
+                        <p class="text-sm text-slate-700 mb-4">@item.Address</p>
+                        <div class="flex gap-2 border-t pt-4">
+                            <a asp-action="Edit" asp-route-id="@item.PropertyId" class="flex-1 text-center py-2 bg-slate-100 rounded-lg text-sm font-bold">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.PropertyId" onclick="return confirm('Delete?')" class="flex-1 text-center py-2 bg-red-50 text-red-600 rounded-lg text-sm font-bold">Delete</a>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div id="noResults" class="hidden p-10 text-center text-slate-400 font-bold">No results found</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+<script>
+    document.getElementById('propertySearch').addEventListener('keyup', function() {
+        const val = this.value.toLowerCase();
+        document.querySelectorAll('.searchable-item').forEach(item => {
+            const visible = item.innerText.toLowerCase().includes(val);
+            item.style.display = visible ? '' : 'none';
+        });
+        document.getElementById('noResults').classList.toggle('hidden', document.querySelectorAll('.searchable-item[style=""]').length > 0);
+    });
+</script>

@@ -1,0 +1,110 @@
+﻿@model WaterWastageManagement.Models.FormAssistantViewModel
+
+@{
+    ViewBag.Title = "AI Form Assistant";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f7f7f8;
+    }
+
+    .gemini-container {
+        max-width: 700px;
+        margin: auto;
+    }
+
+    .input-wrapper {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 20px;
+        padding: 15px 20px;
+        transition: all 0.2s ease;
+    }
+
+        .input-wrapper:focus-within {
+            border-color: #198754;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+    .textarea-gemini {
+        border: none !important;
+        resize: none;
+        font-size: 1rem;
+    }
+
+        .textarea-gemini:focus {
+            box-shadow: none !important;
+        }
+
+    .output-card {
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .btn-copy {
+        font-size: 0.8rem;
+        cursor: pointer;
+        color: #6c757d;
+    }
+
+    .badge-tone {
+        background: #e8f5e9;
+        color: #198754;
+        font-size: 0.75rem;
+        padding: 5px 10px;
+        border-radius: 12px;
+    }
+</style>
+
+<div class="container py-5 gemini-container">
+    <div class="text-center mb-4">
+        <h3 class="fw-bold">AI Assistant Admin</h3>
+        <p class="text-muted small">Professional water management reporting at your fingertips.</p>
+    </div>
+
+    @using (Html.BeginForm("Index", "FormAssistant", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <!-- Hidden input for Tone since it's fixed to Professional -->
+        @Html.HiddenFor(m => m.Tone, new { Value = "Professional" })
+
+        <div class="input-wrapper shadow-sm">
+            @Html.TextAreaFor(m => m.Prompt, new
+            {
+                @class = "form-control textarea-gemini",
+                rows = "3",
+                placeholder = "Describe the report to Admin like water wastage ,leakessmartmeter,bill reduced",
+                required = "required"
+            })
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <span class="badge-tone fw-bold">Mode: Professional</span>
+                <button type="submit" class="btn btn-success rounded-pill px-4">Generate</button>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model?.Output))
+    {
+        <div class="output-card shadow-sm p-4 mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0 text-success">Generated Response</h6>
+                <button onclick="copyToClipboard()" class="btn btn-sm btn-outline-secondary border-0 btn-copy">
+                    <i class="bi bi-clipboard"></i> Copy
+                </button>
+            </div>
+            <div id="output-text" style="white-space: pre-wrap; line-height: 1.6; color: #333;">@Model.Output</div>
+        </div>
+    }
+</div>
+
+<script>
+    function copyToClipboard() {
+        const text = document.getElementById("output-text").innerText;
+        navigator.clipboard.writeText(text).then(() => alert("Copied to clipboard!"));
+    }
+</script>

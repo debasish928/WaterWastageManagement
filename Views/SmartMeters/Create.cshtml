@@ -1,0 +1,75 @@
+@model WaterWastageManagement.Models.SmartMeters
+
+@{
+    ViewData["Title"] = "Add New Meter";
+}
+
+<div class="max-w-2xl mx-auto p-4 sm:p-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-black text-slate-900 tracking-tight">Add Smart Meter</h1>
+        <p class="text-slate-500 text-sm mt-1">Register a new device to a property.</p>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <form asp-action="Create" class="space-y-6">
+            <div asp-validation-summary="ModelOnly" class="text-red-500 text-sm font-bold bg-red-50 p-4 rounded-xl mb-6"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Property Dropdown -->
+                <div class="md:col-span-2 space-y-2">
+                    <label asp-for="PropertyId" class="text-[11px] font-black uppercase tracking-widest text-slate-400">Assign to Property</label>
+                    <select asp-for="PropertyId" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" asp-items="ViewBag.Properties">
+                        <option value="">-- Select a Property --</option>
+                    </select>
+                    <span asp-validation-for="PropertyId" class="text-red-500 text-xs"></span>
+                </div>
+
+                <!-- Serial Number -->
+                <div class="space-y-2">
+                    <label asp-for="SerialNumber" class="text-[11px] font-black uppercase tracking-widest text-slate-400">Serial Number</label>
+                    <input asp-for="SerialNumber" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
+                    <span asp-validation-for="SerialNumber" class="text-red-500 text-xs"></span>
+                </div>
+
+                <!-- Status -->
+                <div class="space-y-2">
+                    <label asp-for="Status" class="text-[11px] font-black uppercase tracking-widest text-slate-400">Status</label>
+                    <select asp-for="Status" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all">
+                        <option value="Active">Active</option>
+                        <option value="Suspended">Suspended</option>
+                        <option value="Maintenance">Maintenance</option>
+                    </select>
+                </div>
+
+                <!-- Installation Date -->
+                <div class="space-y-2">
+                    <label asp-for="InstalledAt" class="text-[11px] font-black uppercase tracking-widest text-slate-400">Installation Date</label>
+                    <input asp-for="InstalledAt" type="date" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
+                </div>
+
+                <!-- Firmware -->
+                <div class="space-y-2">
+                    <label asp-for="LastFirmwareVersion" class="text-[11px] font-black uppercase tracking-widest text-slate-400">Firmware Version</label>
+                    <input asp-for="LastFirmwareVersion" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all" />
+                </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="pt-6 border-t border-slate-100 flex items-center justify-between">
+                <a asp-action="Index" class="text-sm font-bold text-slate-400 hover:text-slate-900 transition-colors">Cancel</a>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl text-sm font-bold shadow-lg shadow-blue-600/20 transition-all">
+                    Save Meter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

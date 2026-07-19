@@ -1,0 +1,103 @@
+@model IEnumerable<WaterWastageManagement.Models.SmartMeters>
+@{
+    ViewData["Title"] = "Smart Meters";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<div class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+    @* <div class="flex items-center gap-2 mb-8 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm w-fit">
+        <a asp-controller="Properties" asp-action="Index"
+           class="px-5 py-2 rounded-xl text-sm font-bold transition-all duration-300 text-slate-500 hover:text-slate-900">
+            <i class="fa-solid fa-building mr-2"></i> Properties
+        </a>
+        <a asp-controller="SmartMeters" asp-action="Index"
+           class="px-5 py-2 rounded-xl text-sm font-bold transition-all duration-300 bg-blue-600 text-white shadow-md">
+            <i class="fa-solid fa-microchip mr-2"></i> Smart Meters
+        </a>
+    </div> *@
+    <div class="mb-6">
+        <a asp-controller="Property" asp-action="Index" class="text-slate-500 hover:text-blue-600 font-medium underline-offset-4 hover:underline">
+            &larr; Back to Property
+        </a>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight">Smart Meters</h1>
+            <p class="text-slate-500 text-sm mt-1">Total devices: <span id="meterCount" class="font-bold text-blue-600">@Model.Count()</span></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-400"></i>
+                <input type="text" id="meterSearch" placeholder="Search serial numbers..."
+                       class="w-full pl-10 pr-4 py-3 bg-white rounded-2xl border border-slate-200 text-sm focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all shadow-sm">
+            </div>
+            <a asp-action="Create" class="inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-lg shadow-blue-600/20 whitespace-nowrap">
+                <i class="fa-solid fa-plus"></i> Add Meter
+            </a>
+        </div>
+    </div>
+
+    <div class="hidden md:block bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <table class="w-full text-left" id="meterTable">
+            <thead class="bg-slate-50 border-b border-slate-100">
+                <tr>
+                    <th class="px-6 py-4 text-[11px] font-black uppercase text-slate-400">Serial Number</th>
+                    <th class="px-6 py-4 text-[11px] font-black uppercase text-slate-400">Status</th>
+                    <th class="px-6 py-4 text-[11px] font-black uppercase text-slate-400">Property</th>
+                    <th class="px-6 py-4 text-[11px] font-black uppercase text-slate-400">Firmware</th>
+                    <th class="px-6 py-4 text-[11px] font-black uppercase text-slate-400 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                @foreach (var item in Model)
+                {
+                    <tr class="searchable-item hover:bg-blue-50/30 transition-colors">
+                        <td class="px-6 py-4 font-bold text-sm text-slate-900">@item.SerialNumber</td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold @(item.Status == "Active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700")">
+                                @item.Status
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-slate-600">@(item.Property?.Address ?? "Unassigned")</td>
+                        <td class="px-6 py-4 text-sm text-slate-500 font-mono">@item.LastFirmwareVersion</td>
+                        <td class="px-6 py-4 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                <a asp-action="Edit" asp-route-id="@item.MeterId" class="text-slate-400 hover:text-blue-600 p-2"><i class="fa-solid fa-pen-to-square"></i></a>
+                                <a asp-action="Delete" asp-route-id="@item.MeterId" onclick="return confirm('Delete meter @item.SerialNumber?')" class="text-slate-400 hover:text-red-600 p-2"><i class="fa-solid fa-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="md:hidden space-y-4" id="meterCards">
+        @foreach (var item in Model)
+        {
+            <div class="searchable-item bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="font-bold text-slate-900">@item.SerialNumber</h3>
+                    <span class="px-3 py-1 rounded-full text-[10px] font-bold @(item.Status == "Active" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700")">@item.Status</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Property: @(item.Property?.Address ?? "Unassigned")</p>
+                <div class="flex gap-2">
+                    <a asp-action="Edit" asp-route-id="@item.MeterId" class="flex-1 text-center py-2 bg-slate-50 text-slate-700 rounded-lg text-sm font-bold hover:bg-blue-50">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@item.MeterId" onclick="return confirm('Delete?')" class="flex-1 text-center py-2 bg-slate-50 text-red-600 rounded-lg text-sm font-bold hover:bg-red-50">Delete</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.getElementById('meterSearch').addEventListener('keyup', function() {
+        const term = this.value.toLowerCase();
+        document.querySelectorAll('.searchable-item').forEach(item => {
+            item.style.display = item.innerText.toLowerCase().includes(term) ? '' : 'none';
+        });
+    });
+</script>

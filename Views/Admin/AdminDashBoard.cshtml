@@ -1,0 +1,225 @@
+﻿@model WaterWastageManagement.Models.AdminDashboardViewModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+
+@{
+    ViewData["Title"] = "Admin Command Center";
+    var googleMapsApiKey = Configuration["GoogleMaps:ApiKey"] ?? string.Empty;
+}
+
+<div class="p-4 md:p-6 bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-6">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-blue-600 p-2 rounded-lg text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l4 9a6 6 0 11-8 0l4-9z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">Admin Command Center</h1>
+                    <p class="text-xs text-gray-500 font-medium uppercase tracking-wider">Water Wastage Management</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row w-full sm:w-auto items-stretch sm:items-center gap-3">
+                <a asp-action="Index" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow-md hover:shadow-blue-500/20 font-semibold transition-all duration-200 flex items-center justify-center gap-2">
+                    Show Users
+                </a>
+                <a asp-action="Water" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow-md hover:shadow-blue-500/20 font-semibold transition-all duration-200 flex items-center justify-center gap-2">
+                    Show Water Logs
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-blue-600 p-5 rounded-xl shadow text-white">
+                <h4 class="text-xs uppercase opacity-75 font-semibold">Total Supplied</h4>
+                <p class="text-2xl font-bold">@Model.TotalSupplied.ToString("N0") <span class="text-sm font-normal">L</span></p>
+            </div>
+            <div class="bg-indigo-600 p-5 rounded-xl shadow text-white">
+                <h4 class="text-xs uppercase opacity-75 font-semibold">Total Consumed</h4>
+                <p class="text-2xl font-bold">@Model.TotalConsumed.ToString("N0") <span class="text-sm font-normal">L</span></p>
+            </div>
+            <div class="bg-rose-500 p-5 rounded-xl shadow text-white">
+                <h4 class="text-xs uppercase opacity-75 font-semibold">Active Leaks</h4>
+                <p class="text-2xl font-bold">@Model.ActiveLeaks</p>
+            </div>
+            <div class="bg-emerald-500 p-5 rounded-xl shadow text-white">
+                <h4 class="text-xs uppercase opacity-75 font-semibold">System Efficiency</h4>
+                <p class="text-2xl font-bold">@((Model.TotalSupplied > 0 ? (Model.TotalConsumed / Model.TotalSupplied * 100) : 0).ToString("F1"))%</p>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Graph Section -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-4">Water Loss Trends (Pumped vs Consumed)</h3>
+                    <canvas id="lossChart" height="100"></canvas>
+                </div>
+
+                <!-- Map -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-gray-700">Zone Coverage Map</h3>
+                        <span class="text-xs font-semibold text-gray-500">Google Maps</span>
+                    </div>
+                    <div id="zoneMap" class="w-full h-80 rounded-lg border border-gray-200"></div>
+                    <p class="text-xs text-gray-500 mt-2">Replace <strong>YOUR_GOOGLE_MAPS_API_KEY</strong> in the script URL with your own Google Maps API key to enable the map.</p>
+                </div>
+            </div>
+
+            <!-- Side Panels -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-4">Zone Status</h3>
+                    <div class="space-y-3">
+                        @foreach (var zone in Model.Zones)
+                        {
+                            <div class="flex justify-between items-center text-sm border-b pb-2">
+                                <span>@zone.ZoneName</span>
+                                <span class="px-2 py-1 rounded text-xs @(zone.IsActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")">
+                                    @(zone.IsActive ? "Optimal" : "Check Needed")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <h3 class="font-bold text-gray-700 mb-2">Remote Controls</h3>
+                    <button type="button" id="btnGenerateBills" class="w-full bg-slate-800 text-white py-2 rounded font-bold hover:bg-black transition flex items-center justify-center gap-2">
+                        Generate and Send Bills
+                    </button>
+                    <div id="statusMessage" style="margin-top: 15px; padding: 10px; border: 1px solid #ccc; display: none;">
+                        <p id="msgText"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const zoneMapData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ZoneMapItems, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+        const googleMapsApiKey = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(googleMapsApiKey));
+
+        function initLeafletMap() {
+        const map = L.map('zoneMap').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        if (!zoneMapData || zoneMapData.length === 0) return;
+
+        const bounds = [];
+        zoneMapData.forEach(zone => {
+        if (!zone || zone.latitude == null || zone.longitude == null) return;
+        const marker = L.marker([zone.latitude, zone.longitude]).addTo(map);
+        marker.bindPopup(`<strong>${zone.zoneName}</strong><br/>Status: ${zone.isActive ? 'Optimal' : 'Needs Attention'}<br/>Users: ${zone.userCount}`);
+        bounds.push([zone.latitude, zone.longitude]);
+        });
+
+        if (bounds.length > 0) map.fitBounds(bounds);
+        }
+
+        function initMap() {
+        if (!googleMapsApiKey || googleMapsApiKey.includes('YOUR_')) {
+        initLeafletMap();
+        return;
+        }
+
+        const map = new google.maps.Map(document.getElementById('zoneMap'), {
+        zoom: 5,
+        center: { lat: 20.5937, lng: 78.9629 },
+        mapTypeControl: false
+        });
+
+        if (!zoneMapData || zoneMapData.length === 0) return;
+
+        const bounds = new google.maps.LatLngBounds();
+        zoneMapData.forEach(zone => {
+        const position = { lat: zone.latitude, lng: zone.longitude };
+        const marker = new google.maps.Marker({
+        position,
+        map,
+        title: zone.zoneName,
+        icon: { url: zone.isActive ? 'http://maps.google.com/mapfiles/ms/icons/green-dot.png' : 'http://maps.google.com/mapfiles/ms/icons/red-dot.png' }
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+        content: `<div style="font-family: Arial, sans-serif; min-width: 180px;"><strong>${zone.zoneName}</strong><br/>Status: <span style="color:${zone.isActive ? '#16a34a' : '#dc2626'}">${zone.isActive ? 'Optimal' : 'Needs Attention'}</span><br/>Users: ${zone.userCount}</div>`
+        });
+
+        marker.addListener('click', () => infoWindow.open({ map, anchor: marker }));
+        bounds.extend(position);
+        });
+
+        if (zoneMapData.length > 0) map.fitBounds(bounds);
+        }
+
+        window.initMap = initMap;
+
+        if (googleMapsApiKey && !googleMapsApiKey.includes('YOUR_')) {
+        const googleScript = document.createElement('script');
+        googleScript.src = `https://maps.googleapis.com/maps/api/js?key=${googleMapsApiKey}&callback=initMap`;
+        googleScript.async = true;
+        googleScript.defer = true;
+        document.head.appendChild(googleScript);
+        } else {
+        initLeafletMap();
+        }
+
+        const ctx = document.getElementById('lossChart').getContext('2d');
+        new Chart(ctx, {
+        type: 'line',
+        data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [
+        { label: 'Pumped', data: [12000, 15000, 11000, 13000, 14000, 12000, 11000], borderColor: '#2563eb' },
+        { label: 'Consumed', data: [11000, 14500, 10500, 12500, 13500, 11500, 10800], borderColor: '#10b981' }
+        ]
+        }
+        });
+
+        document.getElementById("btnGenerateBills").addEventListener("click", function () {
+        const statusDiv = document.getElementById("statusMessage");
+        const msgText = document.getElementById("msgText");
+        const btn = this;
+
+        statusDiv.style.display = "block";
+        statusDiv.style.backgroundColor = "#fff3cd";
+        msgText.innerText = "Processing... please wait (do not refresh).";
+        btn.disabled = true;
+
+        fetch('/Admin/GenerateAndSendBills', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+        })
+        .then(response => {
+        if (!response.ok) throw new Error("Server returned " + response.status);
+        return response.json();
+        })
+        .then(data => {
+        btn.disabled = false;
+        statusDiv.style.backgroundColor = "#d4edda";
+        msgText.innerText = data.message || "Bills processed successfully!";
+        })
+        .catch(error => {
+        btn.disabled = false;
+        statusDiv.style.backgroundColor = "#f8d7da";
+        msgText.innerText = "Error: " + error.message;
+        });
+        });
+    </script>
+}
